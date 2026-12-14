@@ -13,8 +13,27 @@ export type BootstrapButtonProps = {
   variant: BootstrapColourVariants | 'link';
 };
 
+export type WithButtonClassesOptions = {
+  /**
+   * Pass `disabled` through to the component as a native attribute (for a
+   * `<button>`), so a disabled button cannot be clicked, focused or activated
+   * from the keyboard. Without it, `disabled` only adds the `.disabled` class
+   * and `aria-disabled`, which is the Bootstrap pattern for link buttons
+   * (an `<a>` has no disabled attribute).
+   *
+   * Two consequences of the native attribute: a focused button loses focus to
+   * the page when it becomes disabled, so move focus back (e.g. to the field in
+   * error) when re-enabling it after a failed submit; and a submit button that
+   * disables itself in its own `onClick` stops the form submitting (the
+   * browser skips activation of a disabled button), so set that state in the
+   * form's `onSubmit` instead.
+   */
+  nativeDisabled?: boolean;
+};
+
 export function withButtonClasses<P = object>(
-  Component: React.ComponentType<P>
+  Component: React.ComponentType<P>,
+  { nativeDisabled = false }: WithButtonClassesOptions = {}
 ): React.FC<P & BootstrapButtonProps> {
   const wrappedWithButtonClasses: React.FC<P & BootstrapButtonProps> = ({
     className,
@@ -35,7 +54,7 @@ export function withButtonClasses<P = object>(
         { active: isActive, disabled },
         className
       )}
-      aria-disabled={disabled}
+      {...(nativeDisabled ? { disabled } : { 'aria-disabled': disabled })}
       {...(props as unknown as P)}
     />
   );
@@ -51,5 +70,6 @@ export type ButtonProps = BootstrapButtonProps &
 export const Button: React.FC<ButtonProps> = withButtonClasses(
   ({ type, ...props }) => (
     <button type={type === 'submit' ? 'submit' : 'button'} {...props} />
-  )
+  ),
+  { nativeDisabled: true }
 );
